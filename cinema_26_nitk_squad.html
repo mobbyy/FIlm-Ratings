@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinema '26 — NITK Squad</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0b0d12',
+            surface: '#141821',
+            surfaceHover: '#1b202c',
+            borderSubtle: '#232938',
+            amberGold: '#f59e0b',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #0b0d12;
+      color: #f1f5f9;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* Custom scrollbar for filter bars and modals */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0d12; }
+    ::-webkit-scrollbar-thumb { background: #232938; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Custom range slider for 1-10 rating */
+    input[type="range"].rating-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 9999px;
+      background: #232938;
+      outline: none;
+    }
+    input[type="range"].rating-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 3px solid #0b0d12;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.4);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].rating-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    input[type="range"].rating-slider::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f59e0b;
+      border: 3px solid #0b0d12;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.4);
+      cursor: pointer;
+    }
+
+    /* Subtle animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#0b0d12] text-slate-100 selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-[#0b0d12]/85 backdrop-blur-md border-b border-[#232938]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <!-- Brand Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 shrink-0">
+            <svg class="w-5 h-5 text-[#0b0d12]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Cinema '26</h1>
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30">NITK Squad</span>
+            </div>
+            <p class="text-xs text-slate-400 hidden sm:block">Rating the generational run of cinema in 2026</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- 2-Day Deadline Pill -->
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300" title="Rishabh told JD: 'You have 2 days time'">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+            </span>
+            <span class="font-medium">JD's 2-Day Deadline:</span>
+            <span id="deadlineTimer" class="font-mono font-bold text-rose-200">47:59:59</span>
+          </div>
+
+          <button id="openAddMovieBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0b0d12] font-bold text-sm transition shadow-lg shadow-amber-500/15 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            <span>Add Movie</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Squad Member Selector + Tabs -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3">
+        <!-- Squad Selector -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="squadBar">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="flex items-center gap-1 p-1 rounded-xl bg-[#141821] border border-[#232938] self-start md:self-auto" role="tablist">
+          <button data-tab="movies" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Movies</button>
+          <button data-tab="top3" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Top 3</button>
+          <button data-tab="quota" class="tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer">Quota Tracker</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- TAB 1: MOVIES -->
+    <section id="view-movies" class="animate-fade space-y-5">
+      <!-- Filter Controls -->
+      <div class="bg-[#141821] border border-[#232938] rounded-2xl p-4 space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <input id="searchInput" type="text" placeholder="Search 2026 movies, genres, languages..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#0b0d12] border border-[#232938] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60 transition" />
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="sortSelect" class="px-3.5 py-2.5 rounded-xl bg-[#0b0d12] border border-[#232938] text-sm text-slate-200 focus:outline-none focus:border-amber-500/60 cursor-pointer">
+              <option value="score">Sort: Group Score</option>
+              <option value="mostRated">Sort: Most Rated</option>
+              <option value="title">Sort: Title A–Z</option>
+              <option value="unwatched">Sort: Unwatched First</option>
+            </select>
+            <button id="clearFiltersBtn" class="px-3 py-2.5 rounded-xl bg-[#0b0d12] hover:bg-[#1b202c] border border-[#232938] text-xs font-medium text-slate-400 hover:text-slate-200 transition cursor-pointer">Reset</button>
+          </div>
+        </div>
+
+        <!-- Language Pills -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Language</div>
+          <div id="languagePills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+
+        <!-- Genre Pills -->
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Category / Genre</div>
+          <div id="genrePills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+        </div>
+      </div>
+
+      <!-- Result Meta -->
+      <div class="flex items-center justify-between text-xs text-slate-400 px-1">
+        <span id="movieCountText">Showing 0 movies</span>
+        <span id="activeUserHint">Acting as <strong class="text-white">You</strong></span>
+      </div>
+
+      <!-- Movie Cards Grid -->
+      <div id="moviesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+    </section>
+
+    <!-- TAB 2: TOP 3 PODIUMS -->
+    <section id="view-top3" class="hidden animate-fade space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#141821] border border-[#232938] rounded-2xl p-5">
+        <div>
+          <h2 class="text-lg font-extrabold text-white flex items-center gap-2">
+            <span>🏆</span> 2026 Top 3 Podiums
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1">Squad combined podium auto-ranks by highest average rating. Edit your own Top 3 below.</p>
+        </div>
+        <button id="copyWhatsappBtn" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold transition shadow-lg shadow-emerald-600/20 cursor-pointer shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Copy for WhatsApp
+        </button>
+      </div>
+
+      <!-- Squad Combined Podium -->
+      <div id="squadPodiumContainer" class="bg-[#141821] border border-[#232938] rounded-2xl p-5 sm:p-6"></div>
+
+      <!-- Personal Podiums -->
+      <div class="space-y-4">
+        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 px-1">Squad Personal Top 3s</h3>
+        <div id="personalPodiumsGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: QUOTA TRACKER -->
+    <section id="view-quota" class="hidden animate-fade space-y-6">
+      <div class="bg-[#141821] border border-[#232938] rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Quota Tracker — "Wait till I finish my quota"</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Track each squad member's 2026 watch goal, favorite genre, and hottest takes.</p>
+          </div>
+          <span class="text-xs px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 font-semibold">Tejas inspired feature</span>
+        </div>
+      </div>
+
+      <!-- Member Progress Cards -->
+      <div id="quotaCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Quick Checklist -->
+      <div class="bg-[#141821] border border-[#232938] rounded-2xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-white">Quick Watch Checklist</h3>
+            <p class="text-xs text-slate-400">Rapidly mark movies watched/unwatched for <span id="checklistActiveUser" class="font-semibold text-white">You</span>.</p>
+          </div>
+          <span id="checklistProgress" class="text-xs font-mono text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">0 / 0</span>
+        </div>
+        <div id="quotaChecklistGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-[#232938] mt-12 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <p>Cinema '26 — Built for the NITK Squad group chat. Data saved locally in your browser.</p>
+      <button id="resetDemoBtn" class="px-3 py-1.5 rounded-lg border border-[#232938] hover:border-rose-500/40 hover:text-rose-400 transition cursor-pointer">
+        Reset Demo Data
+      </button>
+    </div>
+  </footer>
+
+  <!-- Rate / Review Modal -->
+  <div id="rateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-[#141821] border border-[#232938] rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl animate-fade">
+      <div id="rateModalHeader" class="p-5 rounded-t-2xl relative border-b border-white/10">
+        <button id="closeRateModal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/40 hover:bg-black/60 text-white flex items-center justify-center cursor-pointer">&times;</button>
+        <div class="flex flex-wrap gap-1.5 mb-2" id="rateModalBadges"></div>
+        <h3 id="rateModalTitle" class="text-xl font-extrabold text-white pr-8">Movie Title</h3>
+        <p id="rateModalNote" class="text-xs text-white/75 mt-1"></p>
+      </div>
+
+      <div class="p-5 space-y-5">
+        <!-- Active User Rating Form -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-bold text-white">Your Rating (<span id="rateModalUserLabel">You</span>)</span>
+            <span id="rateModalScoreDisplay" class="text-2xl font-black text-amber-400 font-mono">8/10</span>
+          </div>
+
+          <input id="rateSlider" type="range" min="1" max="10" step="1" value="8" class="rating-slider w-full" />
+          <div class="flex justify-between text-[10px] text-slate-500 font-mono px-0.5">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+          </div>
+
+          <!-- Quick Verdict Tags -->
+          <div class="space-y-1.5">
+            <label class="text-xs font-semibold text-slate-400">Quick Verdict</label>
+            <div id="verdictTags" class="flex flex-wrap gap-1.5"></div>
+          </div>
+
+          <!-- Hot-take review -->
+          <div class="space-y-1.5">
+            <label for="rateReviewInput" class="text-xs font-semibold text-slate-400">Short Hot-Take / Review</label>
+            <textarea id="rateReviewInput" rows="2" maxlength="180" placeholder="Drop your honest take for the group chat..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d12] border border-[#232938] text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-500/60 resize-none"></textarea>
+          </div>
+
+          <!-- Watched Toggle -->
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="rateWatchedCheckbox" type="checkbox" class="w-4 h-4 rounded accent-amber-500" />
+            <span class="text-sm text-slate-200">Mark as watched</span>
+          </label>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button id="saveRatingBtn" class="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0b0d12] font-bold text-sm transition cursor-pointer">Save Rating</button>
+            <button id="clearRatingBtn" class="px-4 py-2.5 rounded-xl bg-[#0b0d12] hover:bg-rose-500/15 border border-[#232938] hover:border-rose-500/30 text-slate-300 hover:text-rose-300 text-sm font-medium transition cursor-pointer">Clear</button>
+          </div>
+        </div>
+
+        <!-- Squad Ratings List -->
+        <div class="border-t border-[#232938] pt-4 space-y-3">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Squad Ratings & Takes</h4>
+          <div id="squadReviewsList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Movie Modal -->
+  <div id="addMovieModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-[#141821] border border-[#232938] rounded-2xl w-full max-w-md shadow-2xl animate-fade">
+      <div class="flex items-center justify-between p-5 border-b border-[#232938]">
+        <h3 class="text-lg font-extrabold text-white">Add Movie to '26 List</h3>
+        <button id="closeAddMovieModal" class="w-8 h-8 rounded-full bg-[#0b0d12] hover:bg-[#232938] text-slate-300 flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+      <form id="addMovieForm" class="p-5 space-y-4">
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-400">Movie Title *</label>
+          <input id="newTitle" required type="text" placeholder="e.g., Interstellar 2" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d12] border border-[#232938] text-sm text-white focus:outline-none focus:border-amber-500/60" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-400">Language *</label>
+            <select id="newLang" class="w-full px-3 py-2.5 rounded-xl bg-[#0b0d12] border border-[#232938] text-sm text-white focus:outline-none focus:border-amber-500/60"></select>
+          </div>
+          <div class="space-y-1">
+            <label class="text-xs font-semibold text-slate-400">Primary Genre *</label>
+            <select id="newGenre1" class="w-full px-3 py-2.5 rounded-xl bg-[#0b0d12] border border-[#232938] text-sm text-white focus:outline-none focus:border-amber-500/60"></select>
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-400">Secondary Genre (optional)</label>
+          <select id="newGenre2" class="w-full px-3 py-2.5 rounded-xl bg-[#0b0d12] border border-[#232938] text-sm text-white focus:outline-none focus:border-amber-500/60">
+            <option value="">None</option>
+          </select>
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-400">Brief Tagline / Note</label>
+          <input id="newNote" type="text" placeholder="Why it belongs in the generational run..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d12] border border-[#232938] text-sm text-white focus:outline-none focus:border-amber-500/60" />
+        </div>
+        <div class="space-y-1">
+          <label class="text-xs font-semibold text-slate-400">Initial Rating (optional, 1–10)</label>
+          <input id="newRating" type="number" min="1" max="10" placeholder="Leave blank if unrated" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0d12] border border-[#232938] text-sm text-white focus:outline-none focus:border-amber-500/60" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-[#0b0d12] font-bold text-sm transition cursor-pointer">Add to Shared List</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top 3 Picker Modal -->
+  <div id="top3PickerModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-[#141821] border border-[#232938] rounded-2xl w-full max-w-md max-h-[85vh] flex flex-col shadow-2xl animate-fade">
+      <div class="flex items-center justify-between p-4 border-b border-[#232938]">
+        <div>
+          <h3 id="top3PickerTitle" class="text-base font-extrabold text-white">Pick #1 Movie</h3>
+          <p class="text-xs text-slate-400">Choose from the 2026 catalog</p>
+        </div>
+        <button id="closeTop3Picker" class="w-8 h-8 rounded-full bg-[#0b0d12] hover:bg-[#232938] text-slate-300 flex items-center justify-center cursor-pointer">&times;</button>
+      </div>
+      <div class="p-3 border-b border-[#232938]">
+        <input id="top3Search" type="text" placeholder="Filter movies..." class="w-full px-3.5 py-2 rounded-xl bg-[#0b0d12] border border-[#232938] text-sm text-white focus:outline-none focus:border-amber-500/60" />
+      </div>
+      <div id="top3PickerList" class="p-3 overflow-y-auto space-y-1.5 flex-1"></div>
+    </div>
+  </div>
+
+  <!-- Reset Confirm Modal (No native confirm()) -->
+  <div id="resetConfirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="bg-[#141821] border border-[#232938] rounded-2xl w-full max-w-sm p-5 shadow-2xl animate-fade space-y-4">
+      <h3 class="text-base font-extrabold text-white">Reset Demo Data?</h3>
+      <p class="text-xs text-slate-400 leading-relaxed">This will restore the default 2026 movies, sample squad ratings, Top 3 picks, and quotas. Any custom edits will be lost.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancelResetBtn" class="px-4 py-2 rounded-xl bg-[#0b0d12] border border-[#232938] text-xs font-semibold text-slate-300 hover:bg-[#1b202c] cursor-pointer">Cancel</button>
+        <button id="confirmResetBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white cursor-pointer">Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] pointer-events-none opacity-0 translate-y-3 transition-all duration-200">
+    <div id="toastBody" class="px-4 py-2.5 rounded-xl bg-[#141821] border border-amber-500/40 text-sm font-medium text-white shadow-2xl flex items-center gap-2"></div>
+  </div>
+
+  <script>
+    // =========================================================
+    // CONSTANTS & SQUAD CONFIGURATION
+    // =========================================================
+    const STORAGE_KEY = 'cinema26_nitk_squad_v1';
+
+    const SQUAD = [
+      { id: 'you', name: 'You', fullName: 'You', tag: 'host', accent: 'emerald', dot: 'bg-emerald-400', ring: 'border-emerald-500', softBg: 'bg-emerald-500/15', text: 'text-emerald-400', bar: 'bg-emerald-500' },
+      { id: 'rishabh', name: 'Rishabh', fullName: 'Rishabh Mishra NITK', tag: 'instigator', accent: 'blue', dot: 'bg-blue-400', ring: 'border-blue-500', softBg: 'bg-blue-500/15', text: 'text-blue-400', bar: 'bg-blue-500' },
+      { id: 'jd', name: 'JD', fullName: 'JD Arshadh NITK', tag: 'short king', accent: 'rose', dot: 'bg-rose-400', ring: 'border-rose-500', softBg: 'bg-rose-500/15', text: 'text-rose-400', bar: 'bg-rose-500' },
+      { id: 'tejas', name: 'Tejas', fullName: 'Tejas Dihh NITK', tag: 'quota mode', accent: 'amber', dot: 'bg-amber-400', ring: 'border-amber-500', softBg: 'bg-amber-500/15', text: 'text-amber-400', bar: 'bg-amber-500' }
+    ];
+
+    const LANGUAGES = ['All', 'English', 'Hindi', 'Tamil', 'Telugu', 'Malayalam', 'Kannada', 'Japanese', 'Korean', 'Mandarin'];
+    const GENRES = ['All', 'Action', 'Sci-Fi', 'Thriller', 'Drama', 'Comedy', 'Animation', 'Horror', 'Sports', 'Epic', 'Mystery', 'War', 'Crime', 'Music'];
+    const VERDICTS = ['Masterpiece', 'Peak Cinema', 'Solid', 'Mid', 'Overrated'];
+
+    const GRADIENTS = [
+      'from-indigo-600/80 via-purple-700/70 to-slate-900',
+      'from-amber-600/80 via-orange-700/70 to-stone-900',
+      'from-rose-600/80 via-pink-800/70 to-slate-900',
+      'from-emerald-600/80 via-teal-800/70 to-slate-900',
+      'from-sky-600/80 via-blue-800/70 to-slate-900',
+      'from-red-600/80 via-rose-900/70 to-neutral-900',
+      'from-violet-600/80 via-fuchsia-800/70 to-slate-900',
+      'from-cyan-600/80 via-sky-900/70 to-slate-900'
+    ];
+
+    // =========================================================
+    // DEFAULT DEMO DATA (28 FAMOUS 2026 RELEASES)
+    // =========================================================
+    function buildDefaultState() {
+      const rawMovies = [
+        { id: 'm1', title: 'Spider-Man: Brand New Day', lang: 'English', genres: ['Action', 'Sci-Fi'], note: 'Fresh street-level chapter for Spidey.', grad: 5 },
+        { id: 'm2', title: 'The Odyssey', lang: 'English', genres: ['Epic', 'Action'], note: 'Mythic voyage brought to IMAX scale.', grad: 1 },
+        { id: 'm3', title: 'Dune: Part Three', lang: 'English', genres: ['Sci-Fi', 'Drama'], note: 'Arrakis saga reaches its devastating peak.', grad: 1 },
+        { id: 'm4', title: 'Avengers: Doomsday', lang: 'English', genres: ['Action', 'Sci-Fi'], note: 'The multiverse collides with Doctor Doom.', grad: 3 },
+        { id: 'm5', title: 'Project Hail Mary', lang: 'English', genres: ['Sci-Fi', 'Thriller'], note: 'One astronaut, one alien, zero margin for error.', grad: 4 },
+        { id: 'm6', title: 'Avatar: Fire and Ash', lang: 'English', genres: ['Sci-Fi', 'Action'], note: 'Pandora reveals its volcanic Ash People.', grad: 2 },
+        { id: 'm7', title: 'Toy Story 5', lang: 'English', genres: ['Animation', 'Comedy'], note: 'Toys vs. tablets in a new generation.', grad: 7 },
+        { id: 'm8', title: 'Michael', lang: 'English', genres: ['Drama', 'Music'], note: 'The rise and rhythm of the King of Pop.', grad: 6 },
+        { id: 'm9', title: 'The Hunger Games: Sunrise on the Reaping', lang: 'English', genres: ['Sci-Fi', 'Action'], note: 'Haymitch Abernathy’s brutal 50th Games.', grad: 1 },
+        { id: 'm10', title: 'The Super Mario Galaxy Movie', lang: 'English', genres: ['Animation', 'Comedy'], note: 'Cosmic platforming mayhem on the big screen.', grad: 0 },
+        { id: 'm11', title: 'Scream 7', lang: 'English', genres: ['Horror', 'Thriller'], note: 'Ghostface returns to rewrite the rules.', grad: 5 },
+        { id: 'm12', title: 'The Devil Wears Prada 2', lang: 'English', genres: ['Comedy', 'Drama'], note: 'Miranda Priestly faces the digital fashion era.', grad: 2 },
+        { id: 'm13', title: 'Disclosure Day', lang: 'English', genres: ['Sci-Fi', 'Thriller'], note: 'The truth gets broadcast to the entire planet.', grad: 4 },
+        { id: 'm14', title: 'Obsession', lang: 'English', genres: ['Horror', 'Thriller'], note: 'Psychological dread that lingers after credits.', grad: 0 },
+        { id: 'm15', title: 'Ramayana: Part 1', lang: 'Hindi', genres: ['Epic', 'Action'], note: 'Grand Indian epic reimagined with modern VFX.', grad: 1 },
+        { id: 'm16', title: 'Dhurandhar: The Revenge', lang: 'Hindi', genres: ['Action', 'Thriller'], note: 'High-octane espionage sequel.', grad: 5 },
+        { id: 'm17', title: 'Drishyam: The Conclusion', lang: 'Hindi', genres: ['Thriller', 'Mystery'], note: 'Vijay Salgaonkar’s final chess move.', grad: 4 },
+        { id: 'm18', title: 'Border 2', lang: 'Hindi', genres: ['Action', 'War'], note: 'Return to the battlefield with massive scale.', grad: 3 },
+        { id: 'm19', title: 'Hanuman Ansh', lang: 'Hindi', genres: ['Drama'], note: 'Faith, resilience, and human grit.', grad: 1 },
+        { id: 'm20', title: 'Mirzapur: The Movie', lang: 'Hindi', genres: ['Crime', 'Thriller'], note: 'Kaleen Bhaiya & Guddu take over theatres.', grad: 5 },
+        { id: 'm21', title: 'Jailer 2', lang: 'Tamil', genres: ['Action', 'Thriller'], note: 'Tiger Muthuvel Pandian is back on duty.', grad: 2 },
+        { id: 'm22', title: 'Karuppu', lang: 'Tamil', genres: ['Action', 'Drama'], note: 'Raw, rooted mass entertainer.', grad: 6 },
+        { id: 'm23', title: 'Peddi', lang: 'Telugu', genres: ['Sports', 'Drama'], note: 'Rustic village sports drama with thunder.', grad: 3 },
+        { id: 'm24', title: 'Bethlehem Kudumba Unit', lang: 'Malayalam', genres: ['Comedy', 'Drama'], note: 'Warm, sharp family chaos from Mollywood.', grad: 7 },
+        { id: 'm25', title: 'Toxic', lang: 'Kannada', genres: ['Action', 'Crime'], note: 'Stylish underworld fairy tale.', grad: 0 },
+        { id: 'm26', title: 'Godzilla Minus Zero', lang: 'Japanese', genres: ['Action', 'Sci-Fi'], note: 'The king of monsters returns in terror.', grad: 4 },
+        { id: 'm27', title: "The King's Warden", lang: 'Korean', genres: ['Drama'], note: 'Slow-burn Korean historical drama.', grad: 6 },
+        { id: 'm28', title: 'Pegasus 3', lang: 'Mandarin', genres: ['Sports', 'Comedy'], note: 'High-speed rallies and pure heart.', grad: 2 }
+      ];
+
+      const movies = rawMovies.map(m => ({ ...m, ratings: {}, watched: {} }));
+
+      const seedRating = (movieId, userId, score, verdict, review) => {
+        const mv = movies.find(x => x.id === movieId);
+        if (!mv) return;
+        mv.ratings[userId] = { score, verdict, review };
+        mv.watched[userId] = true;
+      };
+
+      // Realistic varied ratings (leaving several unrated so user can jump in)
+      seedRating('m2', 'rishabh', 10, 'Masterpiece', 'Nolan-level scale. Literally stunned in the theatre.');
+      seedRating('m2', 'jd', 9, 'Peak Cinema', 'IMAX screen was built for this.');
+      seedRating('m2', 'tejas', 9, 'Peak Cinema', 'Watched twice before finishing quota.');
+      seedRating('m2', 'you', 10, 'Masterpiece', 'Generation-defining theater experience.');
+
+      seedRating('m3', 'rishabh', 10, 'Masterpiece', 'Hans Zimmer broke my brain again.');
+      seedRating('m3', 'jd', 10, 'Masterpiece', 'Best sci-fi trilogy ever completed.');
+      seedRating('m3', 'tejas', 8, 'Solid', 'Incredible visuals, slightly slow middle.');
+      seedRating('m3', 'you', 9, 'Peak Cinema', 'Chills every single frame.');
+
+      seedRating('m5', 'rishabh', 9, 'Peak Cinema', 'Funny, tense, and surprisingly emotional.');
+      seedRating('m5', 'jd', 9, 'Peak Cinema', 'Amaze! Best book adaptation in years.');
+      seedRating('m5', 'you', 9, 'Masterpiece', 'Pure feel-good sci-fi.');
+
+      seedRating('m1', 'rishabh', 8, 'Solid', 'Finally feels like classic Spidey.');
+      seedRating('m1', 'jd', 9, 'Peak Cinema', 'Action choreography slapped.');
+      seedRating('m1', 'tejas', 7, 'Solid', 'Fun ride, weak third act.');
+
+      seedRating('m4', 'rishabh', 7, 'Solid', 'Big moments hit hard, plot is crowded.');
+      seedRating('m4', 'jd', 5, 'Mid', 'Way too much fanservice imo.');
+      seedRating('m4', 'tejas', 8, 'Solid', 'RDJ as Doom carried the hype.');
+
+      seedRating('m15', 'rishabh', 9, 'Peak Cinema', 'Bg score and worldbuilding go crazy.');
+      seedRating('m15', 'jd', 8, 'Solid', 'Massive leap for Indian cinema.');
+      seedRating('m15', 'tejas', 9, 'Peak Cinema', 'Goosebumps in the climax.');
+      seedRating('m15', 'you', 9, 'Peak Cinema', 'Worth the wait.');
+
+      seedRating('m17', 'rishabh', 9, 'Peak Cinema', 'The final twist broke the whole hall.');
+      seedRating('m17', 'tejas', 9, 'Masterpiece', 'Peak thriller writing.');
+
+      seedRating('m21', 'jd', 8, 'Solid', 'Theatre turned into a stadium.');
+      seedRating('m21', 'rishabh', 7, 'Solid', 'Anirudh BGM carries every slow-mo walk.');
+
+      seedRating('m25', 'rishabh', 8, 'Solid', 'Dark, glossy, pure swag.');
+      seedRating('m25', 'tejas', 6, 'Mid', 'Style over substance for me.');
+
+      seedRating('m26', 'you', 9, 'Peak Cinema', 'Terrifying and deeply moving.');
+      seedRating('m26', 'rishabh', 9, 'Masterpiece', 'Hollywood needs to take notes.');
+
+      seedRating('m20', 'jd', 7, 'Solid', 'Massy dialogues as expected.');
+      seedRating('m24', 'you', 8, 'Solid', 'Laugh-out-loud funny with real warmth.');
+      seedRating('m11', 'tejas', 6, 'Mid', 'Decent kills, predictable ending.');
+      seedRating('m6', 'jd', 8, 'Solid', 'Unreal 3D visuals again.');
+      seedRating('m23', 'rishabh', 8, 'Solid', 'Electric interval block.');
+
+      return {
+        activeUser: 'you',
+        activeTab: 'movies',
+        movies,
+        top3: {
+          you: ['m2', 'm3', 'm5'],
+          rishabh: ['m3', 'm2', 'm15'],
+          jd: ['m3', 'm2', 'm1'],
+          tejas: ['m17', 'm15', 'm2']
+        },
+        quotas: {
+          you: 12,
+          rishabh: 12,
+          jd: 12,
+          tejas: 12
+        }
+      };
+    }
+
+    // =========================================================
+    // STATE MANAGEMENT
+    // =========================================================
+    let state = loadState();
+    let filters = { search: '', lang: 'All', genre: 'All', sort: 'score' };
+    let currentRateMovieId = null;
+    let selectedVerdict = '';
+    let pickerSlot = { userId: null, index: 0 };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.movies)) {
+            parsed.movies = parsed.movies.map(m => ({
+              ...m,
+              ratings: m.ratings || {},
+              watched: m.watched || {}
+            }));
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load state, using defaults.', e);
+      }
+      return buildDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save state.', e);
+      }
+    }
+
+    function getMember(id) {
+      return SQUAD.find(m => m.id === id) || SQUAD[0];
+    }
+
+    function getMovieAvg(movie) {
+      const vals = Object.values(movie.ratings || {}).map(r => Number(r.score)).filter(n => !isNaN(n) && n > 0);
+      if (!vals.length) return { avg: 0, count: 0 };
+      const sum = vals.reduce((a, b) => a + b, 0);
+      return { avg: sum / vals.length, count: vals.length };
+    }
+
+    function getInitials(title) {
+      const words = title.replace(/[^a-zA-Z0-9\s]/g, '').split(/\s+/).filter(Boolean);
+      if (!words.length) return '🎬';
+      if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+      return (words[0][0] + words[1][0]).toUpperCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function showToast(msg, icon = '✨') {
+      const toast = document.getElementById('toast');
+      const body = document.getElementById('toastBody');
+      body.innerHTML = `<span>${icon}</span><span>${escapeHtml(msg)}</span>`;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    // =========================================================
+    // RENDER: HEADER / SQUAD BAR / TABS
+    // =========================================================
+    function renderSquadBar() {
+      const bar = document.getElementById('squadBar');
+      bar.innerHTML = SQUAD.map(m => {
+        const active = m.id === state.activeUser;
+        return `
+          <button data-user="${m.id}" class="squad-btn flex items-center gap-2 px-3 py-1.5 rounded-xl border text-left transition shrink-0 cursor-pointer ${
+            active
+              ? `${m.softBg} ${m.ring} text-white shadow-sm`
+              : 'bg-[#141821] border-[#232938] text-slate-400 hover:text-slate-200 hover:border-slate-600'
+          }">
+            <span class="w-2.5 h-2.5 rounded-full ${m.dot} shrink-0"></span>
+            <span class="text-xs font-bold">${m.name}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-black/30 ${active ? m.text : 'text-slate-500'} hidden sm:inline">${m.tag}</span>
+          </button>
+        `;
+      }).join('');
+
+      bar.querySelectorAll('.squad-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeUser = btn.dataset.user;
+          saveState();
+          renderAll();
+        });
+      });
+
+      const active = getMember(state.activeUser);
+      document.getElementById('activeUserHint').innerHTML = `Acting as <strong class="${active.text}">${active.fullName}</strong>`;
+      document.getElementById('checklistActiveUser').textContent = active.name;
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.className = `tab-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer ${
+          isActive ? 'bg-amber-500 text-[#0b0d12] shadow-sm' : 'text-slate-400 hover:text-white'
+        }`;
+      });
+      ['movies', 'top3', 'quota'].forEach(tab => {
+        const el = document.getElementById(`view-${tab}`);
+        if (tab === state.activeTab) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+    }
+
+    // =========================================================
+    // RENDER: FILTERS & MOVIES GRID
+    // =========================================================
+    function renderFilterPills() {
+      const langEl = document.getElementById('languagePills');
+      langEl.innerHTML = LANGUAGES.map(l => {
+        const active = filters.lang === l;
+        return `<button data-lang="${l}" class="lang-pill px-3 py-1 rounded-full text-xs font-medium border transition shrink-0 cursor-pointer ${
+          active ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-[#0b0d12] border-[#232938] text-slate-400 hover:text-slate-200'
+        }">${l}</button>`;
+      }).join('');
+      langEl.querySelectorAll('.lang-pill').forEach(b => {
+        b.addEventListener('click', () => { filters.lang = b.dataset.lang; renderFilterPills(); renderMoviesGrid(); });
+      });
+
+      const genreEl = document.getElementById('genrePills');
+      genreEl.innerHTML = GENRES.map(g => {
+        const active = filters.genre === g;
+        return `<button data-genre="${g}" class="genre-pill px-3 py-1 rounded-full text-xs font-medium border transition shrink-0 cursor-pointer ${
+          active ? 'bg-amber-500/20 border-amber-500 text-amber-300' : 'bg-[#0b0d12] border-[#232938] text-slate-400 hover:text-slate-200'
+        }">${g}</button>`;
+      }).join('');
+      genreEl.querySelectorAll('.genre-pill').forEach(b => {
+        b.addEventListener('click', () => { filters.genre = b.dataset.genre; renderFilterPills(); renderMoviesGrid(); });
+      });
+    }
+
+    function renderMoviesGrid() {
+      const grid = document.getElementById('moviesGrid');
+      const q = filters.search.trim().toLowerCase();
+
+      let list = state.movies.filter(m => {
+        if (filters.lang !== 'All' && m.lang !== filters.lang) return false;
+        if (filters.genre !== 'All' && !m.genres.includes(filters.genre)) return false;
+        if (q) {
+          const hay = `${m.title} ${m.lang} ${m.genres.join(' ')} ${m.note || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      list.sort((a, b) => {
+        const sa = getMovieAvg(a);
+        const sb = getMovieAvg(b);
+        if (filters.sort === 'score') return sb.avg - sa.avg || sb.count - sa.count || a.title.localeCompare(b.title);
+        if (filters.sort === 'mostRated') return sb.count - sa.count || sb.avg - sa.avg;
+        if (filters.sort === 'title') return a.title.localeCompare(b.title);
+        if (filters.sort === 'unwatched') {
+          const wa = a.watched[state.activeUser] ? 1 : 0;
+          const wb = b.watched[state.activeUser] ? 1 : 0;
+          return wa - wb || sb.avg - sa.avg;
+        }
+        return 0;
+      });
+
+      document.getElementById('movieCountText').textContent = `Showing ${list.length} of ${state.movies.length} movies`;
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full py-16 text-center bg-[#141821] border border-[#232938] rounded-2xl text-slate-400">No movies match your filters. Try resetting them or adding a new movie!</div>`;
+        return;
+      }
+
+      const activeTop3 = state.top3[state.activeUser] || [];
+
+      grid.innerHTML = list.map(m => {
+        const { avg, count } = getMovieAvg(m);
+        const isWatched = !!m.watched[state.activeUser];
+        const inTop3 = activeTop3.includes(m.id);
+        const grad = GRADIENTS[m.grad % GRADIENTS.length];
+        const initials = getInitials(m.title);
+
+        const miniDots = SQUAD.map(s => {
+          const r = m.ratings[s.id];
+          return `
+            <div class="flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#0b0d12] border border-[#232938]" title="${s.fullName}: ${r ? r.score + '/10' : 'Unrated'}">
+              <span class="w-1.5 h-1.5 rounded-full ${s.dot}"></span>
+              <span class="text-[10px] font-mono ${r ? 'text-slate-200 font-semibold' : 'text-slate-600'}">${r ? r.score : '-'}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <article class="group bg-[#141821] border border-[#232938] hover:border-slate-600 rounded-2xl overflow-hidden flex flex-col transition-all duration-200">
+            <!-- Poster-style Gradient Header -->
+            <div class="relative h-28 bg-gradient-to-br ${grad} p-4 flex flex-col justify-between overflow-hidden">
+              <div class="absolute -right-3 -bottom-5 text-7xl font-black text-white/10 select-none pointer-events-none tracking-tighter">${initials}</div>
+              <div class="flex items-center justify-between gap-2 relative z-10">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-black/40 text-white/90 backdrop-blur-sm">${escapeHtml(m.lang)}</span>
+                <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm border border-white/10">
+                  <svg class="w-3 h-3 text-amber-400 fill-amber-400" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.286 3.957a1 1 0 00.95.69h4.162c.969 0 1.371 1.24.588 1.81l-3.37 2.448a1 1 0 00-.364 1.118l1.287 3.957c.3.921-.755 1.688-1.54 1.118l-3.37-2.448a1 1 0 00-1.175 0l-3.37 2.448c-.784.57-1.838-.197-1.539-1.118l1.287-3.957a1 1 0 00-.364-1.118L2.05 9.384c-.783-.57-.38-1.81.588-1.81h4.162a1 1 0 00.95-.69l1.286-3.957z"/></svg>
+                  <span class="text-xs font-extrabold font-mono text-white">${count ? avg.toFixed(1) : '—'}</span>
+                </div>
+              </div>
+              <h3 class="relative z-10 text-base font-extrabold text-white leading-snug line-clamp-2 drop-shadow">${escapeHtml(m.title)}</h3>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
+              <div class="space-y-2.5">
+                <div class="flex flex-wrap gap-1">
+                  ${m.genres.map(g => `<span class="text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#0b0d12] border border-[#232938] text-slate-300">${escapeHtml(g)}</span>`).join('')}
+                </div>
+                <!-- Mini Ratings -->
+                <div class="flex items-center flex-wrap gap-1">
+                  ${miniDots}
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div class="flex items-center gap-1.5 pt-2 border-t border-[#232938]">
+                <button data-watch="${m.id}" class="watch-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                  isWatched
+                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
+                    : 'bg-[#0b0d12] border-[#232938] text-slate-400 hover:text-slate-200'
+                }" title="Toggle Watched">
+                  ${isWatched ? '✓ Watched' : 'Watched'}
+                </button>
+                <button data-top3="${m.id}" class="top3-quick-btn px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition cursor-pointer ${
+                  inTop3
+                    ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
+                    : 'bg-[#0b0d12] border-[#232938] text-slate-400 hover:text-amber-300'
+                }" title="Quick add to your Top 3">
+                  ${inTop3 ? '★ Top 3' : '+ Top 3'}
+                </button>
+                <button data-rate="${m.id}" class="rate-btn flex-1 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500 text-amber-300 hover:text-[#0b0d12] border border-amber-500/30 text-[11px] font-bold transition cursor-pointer">
+                  Rate
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.watch-btn').forEach(b => b.addEventListener('click', () => toggleWatched(b.dataset.watch)));
+      grid.querySelectorAll('.top3-quick-btn').forEach(b => b.addEventListener('click', () => quickAddTop3(b.dataset.top3)));
+      grid.querySelectorAll('.rate-btn').forEach(b => b.addEventListener('click', () => openRateModal(b.dataset.rate)));
+    }
+
+    function toggleWatched(movieId) {
+      const mv = state.movies.find(m => m.id === movieId);
+      if (!mv) return;
+      mv.watched[state.activeUser] = !mv.watched[state.activeUser];
+      saveState();
+      renderMoviesGrid();
+      if (state.activeTab === 'quota') renderQuotaView();
+    }
+
+    function quickAddTop3(movieId) {
+      const list = state.top3[state.activeUser] || [null, null, null];
+      if (list.includes(movieId)) {
+        const idx = list.indexOf(movieId);
+        list[idx] = null;
+        showToast('Removed from your Top 3', '🗑️');
+      } else {
+        const emptyIdx = list.findIndex(x => !x);
+        if (emptyIdx !== -1) list[emptyIdx] = movieId;
+        else list[2] = movieId;
+        showToast(`Added to ${getMember(state.activeUser).name}'s Top 3!`, '🏆');
+      }
+      state.top3[state.activeUser] = list;
+      saveState();
+      renderMoviesGrid();
+      renderTop3View();
+    }
+
+    // =========================================================
+    // RENDER: TOP 3 PODIUMS
+    // =========================================================
+    function renderTop3View() {
+      // 1. Squad Combined Top 3
+      const ranked = [...state.movies]
+        .map(m => ({ m, ...getMovieAvg(m) }))
+        .filter(x => x.count > 0)
+        .sort((a, b) => b.avg - a.avg || b.count - a.count)
+        .slice(0, 3);
+
+      const podiumOrder = [
+        { pos: 2, item: ranked[1], h: 'sm:h-36', badge: 'bg-slate-400 text-slate-900', label: '2nd' },
+        { pos: 1, item: ranked[0], h: 'sm:h-44', badge: 'bg-amber-400 text-[#0b0d12]', label: '1st' },
+        { pos: 3, item: ranked[2], h: 'sm:h-32', badge: 'bg-orange-700 text-orange-100', label: '3rd' }
+      ];
+
+      document.getElementById('squadPodiumContainer').innerHTML = `
+        <div class="text-center mb-5">
+          <span class="text-[11px] font-bold uppercase tracking-widest text-amber-400">Squad Combined Consensus</span>
+          <h3 class="text-xl font-extrabold text-white mt-0.5">Highest Rated of 2026</h3>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end max-w-3xl mx-auto">
+          ${podiumOrder.map(slot => {
+            if (!slot.item) return `<div class="p-4 rounded-xl bg-[#0b0d12] border border-[#232938] text-center text-xs text-slate-500">Not enough ratings</div>`;
+            const { m, avg, count } = slot.item;
+            const grad = GRADIENTS[m.grad % GRADIENTS.length];
+            return `
+              <div class="flex flex-col justify-end rounded-2xl bg-gradient-to-br ${grad} border ${slot.pos === 1 ? 'border-amber-400/60 shadow-lg shadow-amber-500/10' : 'border-white/10'} p-4 ${slot.h} relative overflow-hidden">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-[11px] font-black uppercase px-2 py-0.5 rounded-full ${slot.badge}">${slot.label}</span>
+                  <span class="text-sm font-black font-mono text-white">★ ${avg.toFixed(1)}</span>
+                </div>
+                <div class="text-sm sm:text-base font-extrabold text-white leading-tight">${escapeHtml(m.title)}</div>
+                <div class="text-[11px] text-white/75 mt-1">${escapeHtml(m.lang)} • ${count} ${count === 1 ? 'rating' : 'ratings'}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      // 2. Personal Top 3s
+      const pGrid = document.getElementById('personalPodiumsGrid');
+      pGrid.innerHTML = SQUAD.map(member => {
+        const isCurrent = member.id === state.activeUser;
+        const picks = state.top3[member.id] || [null, null, null];
+        return `
+          <div class="bg-[#141821] border ${isCurrent ? member.ring : 'border-[#232938]'} rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${member.dot}"></span>
+                <span class="font-bold text-sm text-white">${member.fullName}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#0b0d12] ${member.text}">${member.tag}</span>
+              </div>
+              ${isCurrent ? `<span class="text-[10px] font-semibold uppercase text-emerald-400">Editable</span>` : ''}
+            </div>
+            <div class="space-y-2">
+              ${[0, 1, 2].map(idx => {
+                const mv = state.movies.find(x => x.id === picks[idx]);
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉';
+                return `
+                  <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#0b0d12] border border-[#232938]">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="text-base shrink-0">${medal}</span>
+                      <div class="min-w-0">
+                        <div class="text-xs sm:text-sm font-bold ${mv ? 'text-white' : 'text-slate-500'} truncate">${mv ? escapeHtml(mv.title) : 'Empty slot'}</div>
+                        ${mv ? `<div class="text-[10px] text-slate-400">${escapeHtml(mv.lang)} • ${mv.ratings && mv.ratings[member.id] ? mv.ratings[member.id].score + '/10' : 'Unrated'}</div>` : ''}
+                      </div>
+                    </div>
+                    ${isCurrent ? `<button data-pick-user="${member.id}" data-pick-idx="${idx}" class="pick-slot-btn px-2.5 py-1 rounded-lg bg-[#141821] hover:bg-amber-500/20 border border-[#232938] hover:border-amber-500/40 text-[11px] font-semibold text-slate-300 hover:text-amber-300 transition shrink-0 cursor-pointer">${mv ? 'Swap' : 'Pick'}</button>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      pGrid.querySelectorAll('.pick-slot-btn').forEach(btn => {
+        btn.addEventListener('click', () => openTop3Picker(btn.dataset.pickUser, Number(btn.dataset.pickIdx)));
+      });
+    }
+
+    function openTop3Picker(userId, index) {
+      pickerSlot = { userId, index };
+      document.getElementById('top3PickerTitle').textContent = `Pick #${index + 1} for ${getMember(userId).name}`;
+      document.getElementById('top3Search').value = '';
+      renderTop3PickerList();
+      const modal = document.getElementById('top3PickerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderTop3PickerList() {
+      const q = document.getElementById('top3Search').value.trim().toLowerCase();
+      const list = state.movies.filter(m => m.title.toLowerCase().includes(q) || m.lang.toLowerCase().includes(q));
+      const el = document.getElementById('top3PickerList');
+      el.innerHTML = list.map(m => `
+        <button data-mid="${m.id}" class="pick-movie-item w-full text-left p-2.5 rounded-xl bg-[#0b0d12] hover:bg-[#1b202c] border border-[#232938] flex items-center justify-between transition cursor-pointer">
+          <div>
+            <div class="text-sm font-bold text-white">${escapeHtml(m.title)}</div>
+            <div class="text-[11px] text-slate-400">${escapeHtml(m.lang)} • ${m.genres.join(', ')}</div>
+          </div>
+          <span class="text-xs font-mono text-amber-400">★ ${getMovieAvg(m).count ? getMovieAvg(m).avg.toFixed(1) : '—'}</span>
+        </button>
+      `).join('');
+
+      el.querySelectorAll('.pick-movie-item').forEach(b => {
+        b.addEventListener('click', () => {
+          if (!state.top3[pickerSlot.userId]) state.top3[pickerSlot.userId] = [null, null, null];
+          state.top3[pickerSlot.userId][pickerSlot.index] = b.dataset.mid;
+          saveState();
+          document.getElementById('top3PickerModal').classList.add('hidden');
+          document.getElementById('top3PickerModal').classList.remove('flex');
+          renderTop3View();
+          renderMoviesGrid();
+          showToast(`Updated #${pickerSlot.index + 1} pick!`, '🏆');
+        });
+      });
+    }
+
+    function copyForWhatsapp() {
+      const active = getMember(state.activeUser);
+      const myPicks = (state.top3[active.id] || []).map((id, i) => {
+        const mv = state.movies.find(x => x.id === id);
+        return `${i + 1}. ${mv ? mv.title : '(empty)'}`;
+      }).join('\n');
+
+      const squadTop = [...state.movies]
+        .map(m => ({ m, ...getMovieAvg(m) }))
+        .filter(x => x.count > 0)
+        .sort((a, b) => b.avg - a.avg || b.count - a.count)
+        .slice(0, 3)
+        .map((x, i) => `${i + 1}. ${x.m.title} (${x.avg.toFixed(1)}/10)`)
+        .join('\n');
+
+      const text = `🎬 *Cinema '26 — NITK Squad*\n\n*${active.name}'s Top 3:*\n${myPicks}\n\n🏆 *Squad Combined Top 3:*\n${squadTop}\n\n_Drop your ratings & finish your quota!_`;
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied formatted Top 3 for WhatsApp!', '📋');
+      } catch (e) {
+        showToast('Could not copy automatically.', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================
+    // RENDER: QUOTA TRACKER
+    // =========================================================
+    function renderQuotaView() {
+      const cardsGrid = document.getElementById('quotaCardsGrid');
+      cardsGrid.innerHTML = SQUAD.map(member => {
+        const watchedMovies = state.movies.filter(m => m.watched[member.id]);
+        const target = state.quotas[member.id] || 12;
+        const pct = Math.min(100, Math.round((watchedMovies.length / target) * 100));
+
+        const myRatings = state.movies.filter(m => m.ratings[member.id]).map(m => ({ m, score: m.ratings[member.id].score }));
+        const avgGiven = myRatings.length ? (myRatings.reduce((a, b) => a + b.score, 0) / myRatings.length).toFixed(1) : '—';
+
+        // Favorite genre
+        const genreCounts = {};
+        watchedMovies.forEach(m => m.genres.forEach(g => genreCounts[g] = (genreCounts[g] || 0) + 1));
+        const favGenre = Object.entries(genreCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
+
+        // Most controversial rating (largest gap vs group avg)
+        let hottest = null;
+        myRatings.forEach(({ m, score }) => {
+          const g = getMovieAvg(m);
+          if (g.count >= 2) {
+            const diff = Math.abs(score - g.avg);
+            if (!hottest || diff > hottest.diff) hottest = { title: m.title, score, avg: g.avg, diff };
+          }
+        });
+
+        return `
+          <div class="bg-[#141821] border border-[#232938] rounded-2xl p-5 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full ${member.dot}"></span>
+                <div>
+                  <h3 class="font-bold text-white text-sm sm:text-base">${member.fullName}</h3>
+                  <span class="text-[11px] ${member.text}">${member.tag}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 text-xs text-slate-400">
+                <span>Goal:</span>
+                <input data-quota-user="${member.id}" type="number" min="1" max="100" value="${target}" class="quota-target-input w-14 px-2 py-1 rounded-lg bg-[#0b0d12] border border-[#232938] text-center font-mono text-white focus:outline-none focus:border-amber-500" />
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-mono">
+                <span class="text-slate-300 font-semibold">${watchedMovies.length} / ${target} watched</span>
+                <span class="${pct >= 100 ? 'text-emerald-400 font-bold' : 'text-slate-400'}">${pct}%</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#0b0d12] overflow-hidden border border-[#232938]">
+                <div class="h-full ${member.bar} transition-all duration-300 rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2.5 rounded-xl bg-[#0b0d12] border border-[#232938]">
+                <div class="text-[10px] text-slate-500 uppercase font-semibold">Avg Given</div>
+                <div class="text-sm font-black font-mono text-amber-400 mt-0.5">${avgGiven}</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#0b0d12] border border-[#232938]">
+                <div class="text-[10px] text-slate-500 uppercase font-semibold">Fav Genre</div>
+                <div class="text-xs font-bold text-white mt-1 truncate">${favGenre}</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-[#0b0d12] border border-[#232938]">
+                <div class="text-[10px] text-slate-500 uppercase font-semibold">Hot Take</div>
+                <div class="text-[11px] font-bold text-rose-300 mt-1 truncate" title="${hottest ? `${hottest.title} (${hottest.score} vs ${hottest.avg.toFixed(1)})` : ''}">${hottest ? `${hottest.score} vs ${hottest.avg.toFixed(1)}` : '—'}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      cardsGrid.querySelectorAll('.quota-target-input').forEach(inp => {
+        inp.addEventListener('change', () => {
+          const val = Math.max(1, Math.min(100, parseInt(inp.value, 10) || 12));
+          state.quotas[inp.dataset.quotaUser] = val;
+          saveState();
+          renderQuotaView();
+        });
+      });
+
+      // Quick Checklist
+      const checklistGrid = document.getElementById('quotaChecklistGrid');
+      const watchedCount = state.movies.filter(m => m.watched[state.activeUser]).length;
+      document.getElementById('checklistProgress').textContent = `${watchedCount} / ${state.movies.length}`;
+
+      checklistGrid.innerHTML = state.movies.map(m => {
+        const w = !!m.watched[state.activeUser];
+        return `
+          <label class="flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer transition select-none ${
+            w ? 'bg-emerald-500/10 border-emerald-500/35 text-white' : 'bg-[#0b0d12] border-[#232938] text-slate-400 hover:text-slate-200'
+          }">
+            <input data-check="${m.id}" type="checkbox" ${w ? 'checked' : ''} class="w-4 h-4 rounded accent-emerald-500 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-semibold truncate">${escapeHtml(m.title)}</div>
+              <div class="text-[10px] text-slate-500">${escapeHtml(m.lang)} • ${m.genres[0]}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      checklistGrid.querySelectorAll('input[data-check]').forEach(cb => {
+        cb.addEventListener('change', () => toggleWatched(cb.dataset.check));
+      });
+    }
+
+    // =========================================================
+    // RATE / REVIEW MODAL
+    // =========================================================
+    function openRateModal(movieId) {
+      const mv = state.movies.find(m => m.id === movieId);
+      if (!mv) return;
+      currentRateMovieId = movieId;
+      const active = getMember(state.activeUser);
+      const existing = mv.ratings[state.activeUser];
+
+      document.getElementById('rateModalHeader').className = `p-5 rounded-t-2xl relative border-b border-white/10 bg-gradient-to-br ${GRADIENTS[mv.grad % GRADIENTS.length]}`;
+      document.getElementById('rateModalTitle').textContent = mv.title;
+      document.getElementById('rateModalNote').textContent = mv.note || '';
+      document.getElementById('rateModalBadges').innerHTML = [mv.lang, ...mv.genres].map(t => `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-black/40 text-white">${escapeHtml(t)}</span>`).join('');
+      document.getElementById('rateModalUserLabel').textContent = active.name;
+
+      const slider = document.getElementById('rateSlider');
+      slider.value = existing ? existing.score : 8;
+      document.getElementById('rateModalScoreDisplay').textContent = `${slider.value}/10`;
+      document.getElementById('rateReviewInput').value = existing ? (existing.review || '') : '';
+      document.getElementById('rateWatchedCheckbox').checked = existing ? true : !!mv.watched[state.activeUser];
+      selectedVerdict = existing ? (existing.verdict || '') : '';
+
+      renderVerdictTags();
+      renderSquadReviews(mv);
+
+      const modal = document.getElementById('rateModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderVerdictTags() {
+      const el = document.getElementById('verdictTags');
+      el.innerHTML = VERDICTS.map(v => {
+        const active = selectedVerdict === v;
+        return `<button type="button" data-v="${v}" class="verdict-btn px-2.5 py-1 rounded-lg text-xs font-semibold border transition cursor-pointer ${
+          active ? 'bg-amber-500 text-[#0b0d12] border-amber-500' : 'bg-[#0b0d12] border-[#232938] text-slate-300 hover:border-slate-500'
+        }">${v}</button>`;
+      }).join('');
+      el.querySelectorAll('.verdict-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          selectedVerdict = selectedVerdict === b.dataset.v ? '' : b.dataset.v;
+          renderVerdictTags();
+        });
+      });
+    }
+
+    function renderSquadReviews(mv) {
+      const el = document.getElementById('squadReviewsList');
+      el.innerHTML = SQUAD.map(s => {
+        const r = mv.ratings[s.id];
+        return `
+          <div class="p-3 rounded-xl bg-[#0b0d12] border border-[#232938] flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full ${s.dot}"></span>
+                <span class="text-xs font-bold text-white">${s.fullName}</span>
+                ${r && r.verdict ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-medium">${escapeHtml(r.verdict)}</span>` : ''}
+              </div>
+              <p class="text-xs ${r && r.review ? 'text-slate-300 mt-1' : 'text-slate-600 mt-0.5 italic'}">${r ? (r.review ? escapeHtml(r.review) : 'No review note yet.') : 'Not rated yet.'}</p>
+            </div>
+            <span class="text-sm font-black font-mono shrink-0 ${r ? 'text-amber-400' : 'text-slate-600'}">${r ? `${r.score}/10` : '—'}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================
+    // INIT & EVENT LISTENERS
+    // =========================================================
+    function renderAll() {
+      renderSquadBar();
+      renderTabs();
+      renderFilterPills();
+      renderMoviesGrid();
+      renderTop3View();
+      renderQuotaView();
+    }
+
+    function initSelectOptions() {
+      const langs = LANGUAGES.filter(x => x !== 'All');
+      const genres = GENRES.filter(x => x !== 'All');
+      document.getElementById('newLang').innerHTML = langs.map(l => `<option value="${l}">${l}</option>`).join('');
+      document.getElementById('newGenre1').innerHTML = genres.map(g => `<option value="${g}">${g}</option>`).join('');
+      document.getElementById('newGenre2').innerHTML = `<option value="">None</option>` + genres.map(g => `<option value="${g}">${g}</option>`).join('');
+    }
+
+    function startDeadlineCountdown() {
+      const endKey = 'cinema26_jd_deadline_ts';
+      let endTs = Number(localStorage.getItem(endKey));
+      if (!endTs || endTs < Date.now()) {
+        endTs = Date.now() + 48 * 60 * 60 * 1000;
+        localStorage.setItem(endKey, String(endTs));
+      }
+      const el = document.getElementById('deadlineTimer');
+      const tick = () => {
+        const diff = Math.max(0, endTs - Date.now());
+        const hrs = Math.floor(diff / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        el.textContent = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+
+    window.onload = function () {
+      initSelectOptions();
+      startDeadlineCountdown();
+      renderAll();
+
+      // Tabs
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          renderTabs();
+          if (state.activeTab === 'top3') renderTop3View();
+          if (state.activeTab === 'quota') renderQuotaView();
+        });
+      });
+
+      // Filters
+      document.getElementById('searchInput').addEventListener('input', e => {
+        filters.search = e.target.value;
+        renderMoviesGrid();
+      });
+      document.getElementById('sortSelect').addEventListener('change', e => {
+        filters.sort = e.target.value;
+        renderMoviesGrid();
+      });
+      document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+        filters = { search: '', lang: 'All', genre: 'All', sort: 'score' };
+        document.getElementById('searchInput').value = '';
+        document.getElementById('sortSelect').value = 'score';
+        renderFilterPills();
+        renderMoviesGrid();
+      });
+
+      // Rate Modal Events
+      document.getElementById('rateSlider').addEventListener('input', e => {
+        document.getElementById('rateModalScoreDisplay').textContent = `${e.target.value}/10`;
+      });
+      document.getElementById('closeRateModal').addEventListener('click', () => {
+        document.getElementById('rateModal').classList.add('hidden');
+        document.getElementById('rateModal').classList.remove('flex');
+      });
+      document.getElementById('saveRatingBtn').addEventListener('click', () => {
+        const mv = state.movies.find(m => m.id === currentRateMovieId);
+        if (!mv) return;
+        const score = Number(document.getElementById('rateSlider').value);
+        const review = document.getElementById('rateReviewInput').value.trim();
+        mv.ratings[state.activeUser] = { score, verdict: selectedVerdict, review };
+        mv.watched[state.activeUser] = document.getElementById('rateWatchedCheckbox').checked || true;
+        saveState();
+        document.getElementById('rateModal').classList.add('hidden');
+        document.getElementById('rateModal').classList.remove('flex');
+        renderAll();
+        showToast(`Saved ${score}/10 for ${mv.title}`, '⭐');
+      });
+      document.getElementById('clearRatingBtn').addEventListener('click', () => {
+        const mv = state.movies.find(m => m.id === currentRateMovieId);
+        if (!mv) return;
+        delete mv.ratings[state.activeUser];
+        saveState();
+        renderSquadReviews(mv);
+        renderAll();
+        showToast('Rating cleared', '🧹');
+      });
+
+      // Add Movie Modal Events
+      const addModal = document.getElementById('addMovieModal');
+      document.getElementById('openAddMovieBtn').addEventListener('click', () => {
+        addModal.classList.remove('hidden');
+        addModal.classList.add('flex');
+      });
+      document.getElementById('closeAddMovieModal').addEventListener('click', () => {
+        addModal.classList.add('hidden');
+        addModal.classList.remove('flex');
+      });
+      document.getElementById('addMovieForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const title = document.getElementById('newTitle').value.trim();
+        if (!title) return;
+        const lang = document.getElementById('newLang').value;
+        const g1 = document.getElementById('newGenre1').value;
+        const g2 = document.getElementById('newGenre2').value;
+        const note = document.getElementById('newNote').value.trim();
+        const initScore = parseInt(document.getElementById('newRating').value, 10);
+
+        const genres = g2 && g2 !== g1 ? [g1, g2] : [g1];
+        const newMv = {
+          id: 'm_' + Date.now(),
+          title,
+          lang,
+          genres,
+          note,
+          grad: Math.floor(Math.random() * GRADIENTS.length),
+          ratings: {},
+          watched: {}
+        };
+        if (!isNaN(initScore) && initScore >= 1 && initScore <= 10) {
+          newMv.ratings[state.activeUser] = { score: initScore, verdict: '', review: '' };
+          newMv.watched[state.activeUser] = true;
+        }
+        state.movies.unshift(newMv);
+        saveState();
+        e.target.reset();
+        addModal.classList.add('hidden');
+        addModal.classList.remove('flex');
+        state.activeTab = 'movies';
+        renderAll();
+        showToast(`Added "${title}" to Cinema '26!`, '🎬');
+      });
+
+      // Top 3 Picker & WhatsApp
+      document.getElementById('closeTop3Picker').addEventListener('click', () => {
+        document.getElementById('top3PickerModal').classList.add('hidden');
+        document.getElementById('top3PickerModal').classList.remove('flex');
+      });
+      document.getElementById('top3Search').addEventListener('input', renderTop3PickerList);
+      document.getElementById('copyWhatsappBtn').addEventListener('click', copyForWhatsapp);
+
+      // Reset Demo Data Modal
+      const resetModal = document.getElementById('resetConfirmModal');
+      document.getElementById('resetDemoBtn').addEventListener('click', () => {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      });
+      document.getElementById('cancelResetBtn').addEventListener('click', () => {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      });
+      document.getElementById('confirmResetBtn').addEventListener('click', () => {
+        state = buildDefaultState();
+        saveState();
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+        renderAll();
+        showToast('Demo data restored!', '🔄');
+      });
+    };
+  </script>
+</body>
+</html>
